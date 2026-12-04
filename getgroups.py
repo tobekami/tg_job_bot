@@ -2,10 +2,9 @@ import csv
 from telethon.sync import TelegramClient
 from telethon.tl.types import Channel, Chat
 
-# Your credentials
-api_id = 28050501
-api_hash = '006f0985fdf2cd5e810a5373254244ff'
-session_name = 'group_fetcher'
+from config import require_telegram_credentials, session_name
+
+api_id, api_hash = require_telegram_credentials()
 output_file = 'data/groups.csv'
 
 with TelegramClient(session_name, api_id, api_hash) as client:
