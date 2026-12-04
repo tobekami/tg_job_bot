@@ -2,10 +2,11 @@
 import asyncio
 import json
 import re
+import time
 
 import httpx
 
-from config import gemini_api_key, open_router_api_key
+from config import gemini_api_key, gemini_model, open_router_api_key
 
 VALID_LABELS = {"employer", "freelancer", "spam", "unclear", "skip"}
 DEFAULT_RESPONSE = "Hey! I just saw your job posting and I'm really interested."
@@ -77,21 +78,39 @@ def _prompt(message: str) -> str:
     return f'Message: """{(message or "").strip()}"""'
 
 
+TRANSIENT_MARKERS = ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "timed out")
+
+
+def call_with_retry(fn, attempts=3, base_delay=2.0, sleep=time.sleep):
+    """Retry only transient errors (busy model, rate limit). Anything else raises immediately."""
+    for i in range(attempts):
+        try:
+            return fn()
+        except Exception as e:
+            if i == attempts - 1 or not any(m in str(e) for m in TRANSIENT_MARKERS):
+                raise
+            sleep(base_delay * (2 ** i))
+
+
 def _google_sync(message: str) -> dict | None:
     try:
         from google import genai
         from google.genai import types
 
         client = genai.Client(api_key=gemini_api_key)
-        response = client.models.generate_content(
-            model="gemma-3-12b-it",
-            contents=[types.Content(role="user", parts=[types.Part.from_text(
-                text=f"{SYSTEM_PROMPT}\n{_prompt(message)}")])],
-            config=types.GenerateContentConfig(response_mime_type="text/plain"),
-        )
+        response = call_with_retry(lambda: client.models.generate_content(
+            model=gemini_model,
+            contents=_prompt(message),
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_PROMPT,
+                response_mime_type="application/json",
+                temperature=0.2,
+                max_output_tokens=400,
+            ),
+        ))
         return parse_llm_json(response.text)
     except Exception as e:
-        print(f"⚠️ Google LLM failed: {e}")
+        print(f"⚠️ Google LLM failed ({gemini_model}): {e}")
         return None
 
 
@@ -110,6 +129,9 @@ async def classify_with_openrouter(message: str) -> dict | None:
             {"role": "user", "content": _prompt(message)},
         ],
     }
+    if not open_router_api_key:
+        print("ℹ️ OPENROUTER_API_KEY not set; no fallback available")
+        return None
     headers = {"Authorization": f"Bearer {open_router_api_key}", "Content-Type": "application/json"}
     try:
         async with httpx.AsyncClient(timeout=30) as client:
