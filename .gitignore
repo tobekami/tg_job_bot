@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.session
+*.session-journal
+.pytest_cache/
+.idea/
+data/decisions.csv
+data/exports/
+*.session
+data/decisions*.csv
+data/dryrun.*

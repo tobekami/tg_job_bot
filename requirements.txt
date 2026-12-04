@@ -1,0 +1,6 @@
+telethon
+python-dotenv
+httpx
+google-genai
+joblib
+scikit-learn==1.9.1   # models/*.pkl were trained with this exact version

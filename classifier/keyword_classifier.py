@@ -1,16 +1,71 @@
-from constants.keywords import employer_keywords, freelancer_keywords, barred_keywords
+"""Rule-based first pass: weighted, word-boundary keyword scoring.
+
+Why not plain substring counts (the old version)? Substrings made "lead" match
+"leader", "we are" match nearly everything, and the upper-case barred words
+("IOS", "PH") never matched because the text was lower-cased first.
+"""
+import re
+from dataclasses import dataclass, field
+
+from constants.keywords import (
+    BARRED_PATTERNS,
+    EMPLOYER_PATTERNS,
+    FREELANCER_PATTERNS,
+    SOFT_NEGATIVE_PATTERNS,
+)
+
+MIN_SCORE = 2          # evidence needed before the rules commit to a side
+MIN_MARGIN = 1.5       # winner must beat the other side by this much
 
 
-def label_message_keywords(text):
-    text = text.lower()
-    if any(b in text for b in barred_keywords):
-        return 'barred'
+def _compile(patterns):
+    return re.compile(r"(?<!\w)(?:" + "|".join(patterns) + r")(?!\w)", re.IGNORECASE)
 
-    employer_count = sum(1 for k in employer_keywords if k in text)
-    freelancer_count = sum(1 for k in freelancer_keywords if k in text)
 
-    if employer_count >= 2 and employer_count > freelancer_count:
-        return 'employer'
-    elif freelancer_count >= 2 and freelancer_count > employer_count:
-        return 'freelancer'
-    return 'unsure'
+_BARRED = _compile(BARRED_PATTERNS)
+_SOFT_NEG = _compile(SOFT_NEGATIVE_PATTERNS)
+_EMPLOYER = {w: _compile(p) for w, p in EMPLOYER_PATTERNS.items()}
+_FREELANCER = {w: _compile(p) for w, p in FREELANCER_PATTERNS.items()}
+
+
+@dataclass
+class RuleResult:
+    label: str                      # employer | freelancer | barred | unsure
+    confidence: float               # 0..1, share of the evidence on the winning side
+    employer_score: float = 0.0
+    freelancer_score: float = 0.0
+    reasons: list = field(default_factory=list)
+
+
+def _score(text, table):
+    total, hits = 0, []
+    for weight, rx in table.items():
+        found = {m.group(0).lower() for m in rx.finditer(text)}
+        total += weight * len(found)
+        hits.extend(sorted(found))
+    return total, hits
+
+
+def score_message(text) -> RuleResult:
+    text = text or ""
+    barred = _BARRED.search(text)
+    if barred:
+        return RuleResult("barred", 1.0, reasons=[f"barred:{barred.group(0).lower()}"])
+
+    e, e_hits = _score(text, _EMPLOYER)
+    f, f_hits = _score(text, _FREELANCER)
+    soft = {m.group(0).lower() for m in _SOFT_NEG.finditer(text)}
+    e = max(0, e - len(soft))
+    reasons = [f"e:{h}" for h in e_hits] + [f"f:{h}" for h in f_hits] + [f"soft-:{h}" for h in sorted(soft)]
+
+    total = e + f
+    if e >= MIN_SCORE and e - f >= MIN_MARGIN:
+        return RuleResult("employer", e / total, e, f, reasons)
+    if f >= MIN_SCORE and f - e >= MIN_MARGIN:
+        return RuleResult("freelancer", f / total, e, f, reasons)
+    return RuleResult("unsure", 0.0, e, f, reasons)
+
+
+def label_message_keywords(text) -> str:
+    """Backwards-compatible: just the label."""
+    return score_message(text).label
