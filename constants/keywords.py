@@ -85,6 +85,11 @@ BARRED_PATTERNS = [
     r"banned", r"removal", r"spanish", r"french", r"danish", r"swap", r"recovery",
     r"chatters?", r"filipino", r"philippines", r"ph", r"iphone", r"ios", r"jailbroken", r"jb",
     r"threads?", r"instagram", r"ig", r"dating", r"tinder", r"grindr", r"bumble", r"da",
+    # Non-English chatter / model-recruiting ads (the English list above missed these).
+    r"чаттер\w*", r"секстер\w*", r"поиск\w* моделей", r"набор агентов", r"агент\w* по поиску",
+    r"оператор\w* (?:чата|стрим\w*)", r"chatteu[rs]\w*",
+    # Region-locked posts (owner: the Spanish shift-based marketing ad should not pass).
+    r"espa[ñn]ol\w*", r"peninsular", r"vacante",
 ]
 
 # Soft negatives: each hit subtracts 1 from the employer score instead of blocking outright.
