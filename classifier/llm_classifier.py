@@ -170,7 +170,7 @@ SEED = 0
 
 # Queue / batching knobs. Gemini free tier is 15 calls per minute; stay under it.
 BATCH_SIZE = 8
-MAX_WAIT = 5.0          # seconds the oldest queued message waits for company before a partial batch goes
+MAX_WAIT = 60.0         # seconds the oldest queued message waits for company (owner: up to 3 min is fine)
 MIN_CALL_GAP = 4.5      # seconds between any two Gemini calls (13/min)
 MAX_REQUEUES = 3        # a message that keeps failing is given up on after this many tries
 COOLDOWN = 30.0         # pause the queue this long after a failed call

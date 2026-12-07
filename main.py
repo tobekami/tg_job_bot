@@ -16,7 +16,8 @@ BROADCAST_EVERY = datetime.timedelta(hours=24)
 CHECK_EVERY_SECONDS = 3600
 
 api_id, api_hash = require_telegram_credentials()
-client = TelegramClient(session_name, api_id, api_hash)
+# Keep reconnecting through network drops (Wi-Fi, sleep) instead of giving up after 5 tries.
+client = TelegramClient(session_name, api_id, api_hash, connection_retries=-1, retry_delay=15)
 contacts = ContactManager()          # the ONLY instance; replay gets it passed in
 pitch_manager = PitchManager()
 group_entities = {}
