@@ -38,3 +38,7 @@
 ## 2026-12-07
 - Snag: the dry run died again on 2026-12-06 at 13:55: the PC lost network ("The network location cannot be reached"), Telethon gave up after its default 5 reconnect tries and the process exited. Only ~4.75h of the new code was judged (1,219 rows, 12 would-DM, 0 LLM outages, 0 texts with flipping labels).
 - Did: Telegram client now retries forever (`connection_retries=-1`, 15s apart), and `run_bot.ps1` restarts the bot 30s after any exit (dry run by default, `-Live` for real DMs; log in data/dryrun.log, unbuffered). Batch wait raised to 60s (owner: "delays don't really matter up to 3mins is fine"). Unverified: I have not simulated a network drop.
+## 2026-12-14
+- Did (owner: jailbreak jobs are "quite chill since I just use my phone"): a post asking for a jailbroken phone is no longer barred for naming Instagram/Threads/IG/iPhone/iOS; chatters, PH etc. still bar it. On 156 distinct logged posts mentioning jailbreak, 58 now would-DM (some are French, or Reddit karma farming). Those same words still bar posts with no jailbreak.
+- Did (owner: "add a review list"): barred hiring posts claiming >= $1,000/month go to data/review.csv (never DMed; gitignored). Backfilled 66 from the old logs, text cut at 500 chars there.
+- Snag: I had called a real-estate VA ad my best sign of a real job; the owner said it is a scam, and it is the usual rental-listing one (post listings from your own Facebook, forward the "buyers"). Added that pattern to the LLM's spam rule. Unverified on live traffic.

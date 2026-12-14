@@ -32,10 +32,12 @@ Label the sender of each message as one of:
   social-media / posting / Reddit / Twitter / TikTok VA, assistant, graphic designer, video editor, customer
   or Discord support, data entry, mass-DM or outreach, content manager, or a technical/dev role.
   A one-line post ("Need posting VA", "Need graphic designer, high salary") still counts.
+  Managing or posting on Instagram / Threads / Reddit accounts with a jailbroken phone is a normal VA job.
 - "freelancer": the sender is advertising their OWN services or asking for work for themselves
   (even if the post says "looking for": "Looking for a Reddit VA? You've found one" is a freelancer)
 - "spam": scams and promotions: creating Gmail/Ashley Madison/other accounts for pay, "$2 tasks",
-  payment-processing, "extra income", get-rich schemes
+  payment-processing, "extra income", get-rich schemes, and "assistant" jobs that ask you to post
+  property or rental listings from your OWN Facebook / Marketplace account (a rental-deposit scam)
 - "unclear": not enough info
 - "skip": a real job post that is not for us. Skip ONLY when one of these is clearly true:
   * it recruits models, streamers, webcam operators, chatters, or "agents to find models";

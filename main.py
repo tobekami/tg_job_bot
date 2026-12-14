@@ -52,7 +52,7 @@ async def broadcast_if_due(last_read):
 async def main():
     await client.start()
     print("🧪 DRY RUN: nothing will be sent" if DRY_RUN else "🤖 Listening to group chats...")
-    decision_log = make_decision_logger("data/decisions.csv")
+    decision_log = make_decision_logger("data/decisions.csv", review_path="data/review.csv")
     last_read = load_last_read()
 
     await process_missed_messages(client, last_read, contacts, dry_run=DRY_RUN, decision_log=decision_log)

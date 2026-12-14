@@ -8,6 +8,8 @@ import re
 from dataclasses import dataclass, field
 
 from constants.keywords import (
+    ALLOWED_WITH_JAILBREAK,
+    JAILBREAK_PATTERNS,
     BARRED_PATTERNS,
     EMPLOYER_PATTERNS,
     FREELANCER_PATTERNS,
@@ -23,6 +25,8 @@ def _compile(patterns):
 
 
 _BARRED = _compile(BARRED_PATTERNS)
+_BARRED_JAILBREAK = _compile([p for p in BARRED_PATTERNS if p not in ALLOWED_WITH_JAILBREAK])
+_JAILBREAK = _compile(JAILBREAK_PATTERNS)
 _SOFT_NEG = _compile(SOFT_NEGATIVE_PATTERNS)
 _EMPLOYER = {w: _compile(p) for w, p in EMPLOYER_PATTERNS.items()}
 _FREELANCER = {w: _compile(p) for w, p in FREELANCER_PATTERNS.items()}
@@ -48,7 +52,7 @@ def _score(text, table):
 
 def score_message(text) -> RuleResult:
     text = text or ""
-    barred = _BARRED.search(text)
+    barred = (_BARRED_JAILBREAK if _JAILBREAK.search(text) else _BARRED).search(text)
     if barred:
         return RuleResult("barred", 1.0, reasons=[f"barred:{barred.group(0).lower()}"])
 

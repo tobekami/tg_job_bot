@@ -8,6 +8,7 @@ import random
 import re
 
 from classifier.pipeline import classify
+from classifier.review import make_review_log
 from constants.keywords import PRIVATE_GROUP_ID
 
 _MD_SPECIAL = re.compile(r'([\\`*_\[\]])')
@@ -87,13 +88,14 @@ async def _notify(client, target, body):
         print(f"⚠️ Could not notify private group: {e}")
 
 
-def make_decision_logger(path):
+def make_decision_logger(path, review_path=None):
     """Append one CSV row per judged message (local file only) so you can review the bot's thinking."""
     import csv
     import datetime
     from pathlib import Path
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    review = make_review_log(review_path) if review_path else None
 
     def log(text, decision, outcome):
         new = not path.exists()
@@ -103,4 +105,6 @@ def make_decision_logger(path):
                 w.writerow(['time', 'outcome', 'label', 'source', 'confidence', 'reason', 'text'])
             w.writerow([datetime.datetime.now().isoformat(timespec='seconds'), outcome, decision.label,
                         decision.source, f"{decision.confidence:.2f}", decision.reason, (text or '')[:500]])
+        if review and decision.label == 'barred':
+            review(text or '', decision.reason)
     return log
