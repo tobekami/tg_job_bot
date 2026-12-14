@@ -13,3 +13,4 @@ data/decisions*.csv
 data/dryrun.*
 data/review.csv
 data/dryrun*.log
+data/phone_jobs.md

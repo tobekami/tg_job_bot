@@ -52,5 +52,6 @@ def test_other_barred_words_still_apply_to_jailbreak_posts():
     assert score_message("Instagram VA wanted, no special phone").label == "barred"
 
 
-def test_iphone_stays_barred_without_jailbreak():
-    assert score_message("Must own an iPhone, hiring VA").label == "barred"
+def test_iphone_jobs_are_allowed():
+    for text in ("Must own an iPhone, hiring VA", "Hiring Instagram VA, iOS phone needed"):
+        assert score_message(text).label != "barred", text
