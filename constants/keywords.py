@@ -83,9 +83,20 @@ BARRED_PATTERNS = [
     r"sent a dm", r"hack(?:s|ers?|ed)?", r"unbans?", r"can(?:'|’)?t send message", r"can(?:'|’)?t dm",
     r"automat(?:e|es|ion)", r"buying", r"limited spots?", r"limited space", r"needs traffic",
     r"banned", r"removal", r"spanish", r"french", r"danish", r"swap", r"recovery",
-    r"chatters?", r"filipino", r"philippines", r"ph", r"iphone", r"ios", r"jailbroken", r"jb",
+    r"chatters?", r"filipino", r"philippines", r"ph",
     r"threads?", r"instagram", r"ig", r"dating", r"tinder", r"grindr", r"bumble", r"da",
+    # Non-English chatter / model-recruiting ads (the English list above missed these).
+    r"чаттер\w*", r"секстер\w*", r"поиск\w* моделей", r"набор агентов", r"агент\w* по поиску",
+    r"оператор\w* (?:чата|стрим\w*)", r"chatteu[rs]\w*",
+    # Region-locked posts (owner: the Spanish shift-based marketing ad should not pass).
+    r"espa[ñn]ol\w*", r"peninsular", r"vacante",
 ]
+
+# Owner takes jailbroken-phone account jobs (2026-12-14). A post that asks for a jailbroken phone is
+# therefore not barred just for naming the apps the phone is used for; every other barred word still applies.
+# iPhone / iOS count too (owner: "those are the platform the jailbroken devices will be on").
+JAILBREAK_PATTERNS = [r"jail[- ]?br(?:eak|oken)\w*", r"jailbreak[ée]\w*", r"jb", r"iphones?", r"ios"]
+ALLOWED_WITH_JAILBREAK = [r"threads?", r"instagram", r"ig"]
 
 # Soft negatives: each hit subtracts 1 from the employer score instead of blocking outright.
 SOFT_NEGATIVE_PATTERNS = [r"do not", r"don(?:'|’)?t", r"welcome", r"leads?", r"broken"]

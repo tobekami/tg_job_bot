@@ -1,7 +1,7 @@
 """One place that turns message text into a decision. No Telegram, no I/O."""
 from dataclasses import dataclass
 
-from classifier.keyword_classifier import score_message
+from classifier.keyword_classifier import has_seller_cue, score_message
 from classifier.llm_classifier import classify_message_llm
 from classifier.model_classifier import classify_message_model
 
@@ -29,6 +29,11 @@ async def classify(text, *, llm=classify_message_llm, model=classify_message_mod
         return Decision("barred", "rules", ", ".join(rules.reasons), 1.0)
 
     label, source, confidence, reason = rules.label, "rules", rules.confidence, ", ".join(rules.reasons)
+
+    if label == "freelancer" and not has_seller_cue(text):
+        # The rules fire on words like "va" / "dm me", which hirers use too. Without a word that
+        # shows the sender is selling themselves, let the model decide instead of trusting the rules.
+        label = "unsure"
 
     if label == "unsure":
         if len(text) < MIN_TEXT_LENGTH:

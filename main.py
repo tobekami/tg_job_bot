@@ -9,6 +9,7 @@ from config import require_telegram_credentials, session_name
 from constants.keywords import BROADCAST_GROUPS, GROUPS, PER_GROUP_DELAY
 from managers.contact_manager import ContactManager
 from managers.pitch_manager import PitchManager
+from market.recorder import PostStore, keep_backfilled
 from on_start.get_last_messages import load_last_read, process_missed_messages, save_last_read
 
 DRY_RUN = '--dry-run' in sys.argv   # watch + classify + log, but send nothing at all
@@ -16,7 +17,8 @@ BROADCAST_EVERY = datetime.timedelta(hours=24)
 CHECK_EVERY_SECONDS = 3600
 
 api_id, api_hash = require_telegram_credentials()
-client = TelegramClient(session_name, api_id, api_hash)
+# Keep reconnecting through network drops (Wi-Fi, sleep) instead of giving up after 5 tries.
+client = TelegramClient(session_name, api_id, api_hash, connection_retries=-1, retry_delay=15)
 contacts = ContactManager()          # the ONLY instance; replay gets it passed in
 pitch_manager = PitchManager()
 group_entities = {}
@@ -51,8 +53,14 @@ async def broadcast_if_due(last_read):
 async def main():
     await client.start()
     print("🧪 DRY RUN: nothing will be sent" if DRY_RUN else "🤖 Listening to group chats...")
-    decision_log = make_decision_logger("data/decisions.csv")
+    decision_log = make_decision_logger("data/decisions.csv", review_path="data/review.csv")
     last_read = load_last_read()
+    posts = PostStore("data/posts.csv", "data/posts_bookmarks.json")
+
+    # Registered first so nothing posted during the (slow) catch-up below is missed.
+    @client.on(events.NewMessage(chats=GROUPS))
+    async def record_post(event):
+        posts.add(event.chat_id, event.message.id, event.message.date, event.message.message)
 
     await process_missed_messages(client, last_read, contacts, dry_run=DRY_RUN, decision_log=decision_log)
 
@@ -75,7 +83,7 @@ async def main():
             await asyncio.sleep(CHECK_EVERY_SECONDS)
 
     try:
-        await asyncio.gather(broadcast_loop(), client.run_until_disconnected())
+        await asyncio.gather(broadcast_loop(), keep_backfilled(client, posts, GROUPS), client.run_until_disconnected())
     finally:
         contacts.save_to_disk()
         save_last_read(last_read)

@@ -12,7 +12,7 @@ def test_word_boundaries_prevent_substring_hits(text):
 
 
 @pytest.mark.parametrize("text", [
-    "Looking for IOS developers",          # upper-case barred words used to be dead
+    "Looking for CHATTERS today",          # upper-case barred words used to be dead
     "Need a VA, PH only",
     "Hiring for Instagram growth",
 ])

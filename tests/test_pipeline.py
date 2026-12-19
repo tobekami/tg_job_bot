@@ -59,3 +59,27 @@ async def test_llm_outage_means_no_contact():
 
 async def test_none_text():
     assert not (await classify(None, llm=make_llm("employer"))).should_contact
+
+
+async def test_rules_freelancer_without_seller_cue_goes_to_model():
+    """'Looking for social media va please dm me' trips the freelancer rules but is a hirer."""
+    seen = []
+
+    def model(text):
+        seen.append(text)
+        return "employer", 0.8
+
+    async def llm(text):
+        return {"label": "employer", "reason": "hiring VA", "response": "Hey!"}
+    d = await classify("Looking for social media va please dm me", llm=llm, model=model)
+    assert seen and d.should_contact
+
+
+async def test_rules_freelancer_with_seller_cue_is_final():
+    def model(text):
+        raise AssertionError("model must not be consulted")
+
+    async def llm(text):
+        raise AssertionError("llm must not be consulted")
+    d = await classify("I'm a Twitter VA with 4 years of experience, DM me for more details", llm=llm, model=model)
+    assert d.label == "freelancer" and d.source == "rules"
