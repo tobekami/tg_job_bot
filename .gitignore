@@ -14,3 +14,7 @@ data/dryrun.*
 data/review.csv
 data/dryrun*.log
 data/phone_jobs.md
+data/posts.csv
+data/posts_bookmarks.json
+data/market_report.md
+data/market_jobs.csv

@@ -43,3 +43,7 @@
 - Did (owner: "add a review list"): barred hiring posts claiming >= $1,000/month go to data/review.csv (never DMed; gitignored). Backfilled 66 from the old logs, text cut at 500 chars there.
 - Snag: I had called a real-estate VA ad my best sign of a real job; the owner said it is a scam, and it is the usual rental-listing one (post listings from your own Facebook, forward the "buyers"). Added that pattern to the LLM's spam rule. Unverified on live traffic.
 - Did (owner: "I don't mind iPhone or iOS jobs"): iPhone/iOS no longer barred, and like jailbreak posts they are not barred for naming Instagram/Threads. Non-English posts: the DM now asks whether working in English is OK (owner works for a German client; DMing French is fine if they accept English). DM change unverified on a live post. `scripts/phone_jobs.py` writes data/phone_jobs.md (67 jailbreak + 26 iPhone/iOS distinct hiring posts) to read.
+## 2026-12-19
+- Did (owner: keep it on, just watch the jobs, decide later): the bot starts at Windows login (task "tg_job_bot watch", dry run) and keeps every post in full in data/posts.csv, re-reading history hourly. scripts/market_report.py turns that into data/market_report.md and market_jobs.csv.
+- Snag: the dry run never saved its place, so posts made while the laptop was off were simply lost.
+- Learned: first reading (83,175 posts, catch-up still running, 8 of 19 groups): 3,505 distinct ads; only 220 quote an hourly wage (median $3.00); MacBook named in 4.
